@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قیمت‌سنج دسته‌ای</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1721;color:#ecf4ff;font:16px/1.65 Tahoma,Arial,sans-serif}
+main{width:min(980px,calc(100% - 32px));margin:45px auto}.tag{color:#8bf4c9;font-weight:bold;letter-spacing:.13em}
+h1{font-size:clamp(2rem,6vw,4rem);line-height:1.28;margin:.25em 0} p{color:#bed0e2}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+article{background:#152638;border:1px solid #36506b;padding:24px;border-radius:20px}h2{margin-top:0;font-size:1.2rem}
+.fields,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px}label{display:block;font-size:.88rem}
+input{display:block;margin-top:5px;width:100%;border:1px solid #718197;border-radius:9px;background:#0d1721;color:white;padding:11px 8px;font:inherit;direction:ltr}
+button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:bold;cursor:pointer;margin-top:15px;background:#8bf4c9;color:#12242f}button.secondary{background:#264059;color:#fff;margin-inline-start:5px}
+:focus-visible{outline:3px solid #ffc96e;outline-offset:3px}.hero{background:#8bf4c9;color:#12242f;border-radius:14px;padding:14px;margin-bottom:12px}
+output{display:block;font-size:clamp(1.05rem,3vw,1.9rem);font-weight:bold;overflow-wrap:anywhere}
+.metric{padding:9px;background:#0d1721;border-radius:10px;font-size:.78rem} #error{color:#ffb4a8;margin-bottom:0}
+small{display:block;color:#cad8e6;margin-top:16px}@media(max-width:680px){main{margin:25px auto}.layout{grid-template-columns:1fr} article{padding:18px}}
+</style>
+<main><header><span class="tag" lang="en" dir="ltr">BATCH PRICE LAB</span><h1>قیمت‌سنج دسته‌ای</h1>
+<p>هزینهٔ بسته‌بندی یا آماده‌سازی یک سفارش رو بین کالاها تقسیم کن و قیمت سربه‌سر رو ببین.</p></header>
+<div class="layout"><article><h2>هزینه‌ها و تعداد</h2><form id="form" novalidate><div class="fields">
+<label>هزینهٔ هر کالا (تومان)<input name="unitCost" inputmode="decimal" value="۱۸۰٬۰۰۰"></label>
+<label>هزینهٔ ثابت سفارش (تومان)<input name="fixedCost" inputmode="decimal" value="۳۰۰٬۰۰۰"></label>
+<label>تعداد کالا<input name="quantity" inputmode="numeric" value="۲۴"></label>
+<label>کارمزد فروش (٪)<input name="fee" inputmode="decimal" value="۶"></label>
+<label>حاشیه سود هدف (٪)<input name="margin" inputmode="decimal" value="۱۵"></label>
+</div><button>محاسبه قیمت</button><button type="button" class="secondary" id="sample">مثال آماده</button><div id="error" role="alert"></div></form></article>
+<article><h2>برآورد سفارش</h2><div id="result" aria-live="polite">
+<div class="hero">قیمت هر واحد با حاشیه هدف<output id="price"></output></div><div class="metrics">
+<div class="metric">هزینه هر واحد<output id="cost"></output></div><div class="metric">سربه‌سر هر واحد<output id="breakEven"></output></div>
+<div class="metric">فروش کل<output id="total"></output></div><div class="metric">سود برآوردی کل<output id="profit"></output></div>
+</div></div><small>همهٔ مبالغ به تومان‌اند. مالیات یا هزینه‌های خارج از ورودی محاسبه نمیشن. داده‌ها ارسال یا ذخیره نمیشن.</small></article></div></main>
+<script src="calculator.js"></script><script>
+'use strict';
+const form=document.querySelector('#form'), error=document.querySelector('#error'), result=document.querySelector('#result');
+const fmt=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2});
+function render() {
+  error.textContent='';
+  try {
+    const inputs=Object.fromEntries(Array.from(new FormData(form),([k,v])=>[k,BatchPrice.parse(v)]));
+    for(const [k,v] of Object.entries(BatchPrice.calculate(inputs))) document.getElementById(k).textContent=fmt.format(v);
+    result.hidden=false;
+  } catch(e) {
+    result.hidden=true;
+    error.textContent='عددها رو بررسی کن: تعداد باید صحیح و مثبت، هزینهٔ کل بالاتر از صفر و مجموع درصدها زیر ۱۰۰ باشه.';
+  }
+}
+form.addEventListener('submit',e=>{e.preventDefault();render()});
+document.querySelector('#sample').addEventListener('click',()=>{form.reset();render()});
+render();
+</script>
+</html>

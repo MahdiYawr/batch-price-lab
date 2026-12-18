@@ -1,0 +1,10 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {parse,calculate}=require('./calculator.js');
+const base={unitCost:180000,fixedCost:300000,quantity:24,fee:6,margin:15};
+test('Persian and Arabic numeric input',()=>{assert.equal(parse('۱۸۰٬۰۰۰'),180000);assert.equal(parse('١٢٫٥'),12.5);});
+test('Reject empty, mixed text, bad grouping, exponent and negatives',()=>{for(const t of ['','1a','1,00','2e4','-1'])assert.ok(Number.isNaN(parse(t)));});
+test('Break-even and target round up independently',()=>{const r=calculate(base);assert.equal(r.cost,192500);assert.equal(r.breakEven,204788);assert.equal(r.price,243671);assert.equal(r.total,5848104);assert.ok(r.profit/r.total>=0.15);});
+test('Zero fee and zero margin',()=>assert.equal(calculate({...base,fee:0,margin:0}).price,192500));
+test('Fractional quantity or missing costs are rejected',()=>{assert.throws(()=>calculate({...base,quantity:1.5}),RangeError);assert.throws(()=>calculate({...base,unitCost:0,fixedCost:0}),RangeError);});
+test('Reject impossible margin and overflow',()=>{assert.throws(()=>calculate({...base,margin:94}),RangeError);assert.throws(()=>calculate({...base,quantity:Number.MAX_SAFE_INTEGER}),RangeError);});
